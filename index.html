@@ -19,16 +19,20 @@
         /* 3. CRASH SCREEN */
         #crashScreen { display: none; position: fixed; top:0; left:0; width: 100vw; height: 100vh; background: black; color: #00ff00; z-index: 9999; padding: 20px; text-align: left; }
         
-        /* 4. MAIN CONTENT & SCRATCH AREA */
+        /* 4. MAIN CONTENT */
         #mainContent { display: none; padding: 20px; position: relative; }
         .slideshow { width: 280px; height: 280px; margin: 20px auto; border: 5px solid white; border-radius: 15px; overflow: hidden; }
         .slideshow img { width: 100%; height: 100%; object-fit: cover; }
 
-        /* SCRATCH CARD STYLE */
-        #scratchContainer { position: relative; width: 90%; max-width: 400px; margin: 20px auto; background: white; border-radius: 15px; padding: 20px; box-shadow: 0 5px 15px rgba(0,0,0,0.1); min-height: 300px; overflow: hidden; }
+        /* SCRATCH CARD */
+        #scratchContainer { position: relative; width: 90%; max-width: 400px; margin: 20px auto; background: white; border-radius: 15px; padding: 20px; box-shadow: 0 5px 15px rgba(0,0,0,0.1); min-height: 300px; }
         #scratchCanvas { position: absolute; top: 0; left: 0; cursor: crosshair; touch-action: none; border-radius: 15px; }
         .hidden-message { font-size: 16px; color: #444; line-height: 1.6; text-align: left; white-space: pre-wrap; }
 
+        /* PROPOSAL GAME */
+        #proposalGame { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(255, 240, 243, 0.95); z-index: 6000; flex-direction: column; align-items: center; justify-content: center; }
+        #movingHeart { width: 80px; height: 80px; background: #ff4d6d; clip-path: path('M10,30 A20,20 0,0,1 50,30 A20,20 0,0,1 90,30 Q90,60 50,90 Q10,60 10,30 Z'); position: absolute; transition: 0.3s ease; cursor: pointer; }
+        
         .drop { position: absolute; background: #ff4d6d; width: 2px; height: 40px; animation: fall linear infinite; z-index: 1; }
         @keyframes fall { to { transform: translateY(110vh); } }
         @keyframes pulse { 0%, 100% { transform: scale(2.5); } 50% { transform: scale(2.7); } }
@@ -36,9 +40,9 @@
 </head>
 <body>
 
-    <audio id="kissSound" src="kiss.mp3"></audio>
-    <audio id="bgMusic" src="music.mp3" loop></audio>
-    <audio id="voiceHacker" src="alarm.mp3"></audio>
+    <audio id="kissSound" src="kiss.mp3" preload="auto"></audio>
+    <audio id="bgMusic" src="music.mp3" preload="auto" loop></audio>
+    <audio id="voiceHacker" src="alarm.mp3" preload="auto"></audio>
 
     <div id="kissGate">
         <h1 style="color: white; margin-bottom: 70px;">Kiss the heart, Jaan 💋</h1>
@@ -61,38 +65,32 @@
 
     <div id="mainContent">
         <div class="slideshow"><img id="slideshowImg" src="1.jpg"></div>
-        
-        <h3 style="color: #ff4d6d;">Scratch the box below to read... ✨</h3>
-        
+        <h3 style="color: #ff4d6d;">Scratch to read my heart... ✨</h3>
         <div id="scratchContainer">
             <div class="hidden-message">
-Every day feels brighter because of you.
-Your kindness and smile mean more than words.
-This is just a small surprise to remind you how special you are 🌷
-
-Tu nahi hoti toh mere life acha nahi hota gandi aadat sba laag jati . Jabse tu aayi tbah see dukh kum lagta hai Khushi zsdya mil rhai hai.
-
-Mein bhut thirsty hu tere sath rahna chata hu har time baate akrna chata hu tujhe hug karna chata hu lambe baare karana chata hu tere mu se gaali suna chata hu teri khushiya dkrhne chata hu aur tu meri life mein honi chaiye hamehsaa.
-
-Tu ne mujhe sikhya hai kya shai hai kya galt. Jese ki gussa nahi karna chaiye... lekin vo baat aalg hai abhi nahi sikha 🙏😂 sikhne bhi nahi wlaa. Tu ne repsect karna sikhya bade logo ko fir bhi mein nahi sikha 😂😂. Time to time sone ko bolti hai ache ke liye vo bhi folllow nahi kiyaa 😂😂.
-
-Lekinn pyar karna mein ne follow Kiya hai aayenge bhi karunga because tujhe jab dkehte hu mujhe vo suraj dikhta hai jisse ne mere jese chand ko ek nayi roshni di hai ek brightness jo postivity de rhai hai ayenge bhi deti raha.
-
-Meinn bhutt pyar karta hu tujheeeee. Loveeee youuuuuuuuuuu 💕💋 yaad se marne se phele ek ummama de dene 💋😂😂 meri gadhi meri jaan meri love meri onlyyy jaann. 
-
-Yourr the absolute paragon and idiosyncratic ... Myyyuyy loveeeee umamamamama.
-
-Loveee youu! Stay awlays happyyy with me and without me💋💋💕💕🤭
+Every day feels brighter because of you...
+(Your long beautiful message here)
             </div>
             <canvas id="scratchCanvas"></canvas>
         </div>
-
         <div id="rain"></div>
     </div>
 
+    <div id="proposalGame">
+        <h2 id="gameTitle" style="color: #ff4d6d; padding: 20px;">Catch my heart if you love me! ❤️</h2>
+        <div id="movingHeart" onclick="finalProposal()"></div>
+    </div>
+
     <script>
+        let scratchedPixels = 0;
+        let gameStarted = false;
+
         function triggerKiss() {
             document.getElementById('kissSound').play().catch(()=>{});
+            document.getElementById('bgMusic').play().then(() => {
+                document.getElementById('bgMusic').pause();
+            }).catch(()=>{});
+
             document.getElementById('kissGate').style.transform = "translateY(-100%)";
             setTimeout(() => {
                 document.getElementById('kissGate').style.display = "none";
@@ -105,6 +103,7 @@ Loveee youu! Stay awlays happyyy with me and without me💋💋💕💕🤭
             if (val === "SohanTrisha10feb2035") {
                 document.getElementById('passScreen').style.display = "none";
                 document.getElementById('mainContent').style.display = "block";
+                document.getElementById('bgMusic').muted = false;
                 document.getElementById('bgMusic').play();
                 startSurprise();
                 initScratch();
@@ -138,12 +137,12 @@ Loveee youu! Stay awlays happyyy with me and without me💋💋💕💕🤭
             canvas.width = container.offsetWidth;
             canvas.height = container.offsetHeight;
 
-            // Cover color (Silver/Pinkish)
             ctx.fillStyle = '#ffb3c1';
             ctx.fillRect(0, 0, canvas.width, canvas.height);
             ctx.fillStyle = 'white';
-            ctx.font = '20px Arial';
-            ctx.fillText('Scratch Me! 💋', canvas.width/4, canvas.height/2);
+            ctx.font = '24px Arial';
+            ctx.textAlign = 'center';
+            ctx.fillText('SCRATCH HERE 💋', canvas.width/2, canvas.height/2);
 
             let isDrawing = false;
 
@@ -154,8 +153,14 @@ Loveee youu! Stay awlays happyyy with me and without me💋💋💕💕🤭
                 const y = (e.clientY || e.touches[0].clientY) - rect.top;
                 ctx.globalCompositeOperation = 'destination-out';
                 ctx.beginPath();
-                ctx.arc(x, y, 25, 0, Math.PI * 2);
+                ctx.arc(x, y, 35, 0, Math.PI * 2);
                 ctx.fill();
+
+                scratchedPixels++;
+                if (scratchedPixels > 150 && !gameStarted) {
+                    setTimeout(startHeartGame, 5000); // Start game 5 seconds after scratching begins
+                    gameStarted = true;
+                }
             }
 
             canvas.addEventListener('mousedown', () => isDrawing = true);
@@ -164,6 +169,29 @@ Loveee youu! Stay awlays happyyy with me and without me💋💋💕💕🤭
             window.addEventListener('touchend', () => isDrawing = false);
             canvas.addEventListener('mousemove', scratch);
             canvas.addEventListener('touchmove', scratch);
+        }
+
+        function startHeartGame() {
+            document.getElementById('proposalGame').style.display = 'flex';
+            moveHeart();
+        }
+
+        function moveHeart() {
+            const heart = document.getElementById('movingHeart');
+            const x = Math.random() * (window.innerWidth - 100);
+            const y = Math.random() * (window.innerHeight - 100);
+            heart.style.left = x + 'px';
+            heart.style.top = y + 'px';
+            if (!heart.captured) setTimeout(moveHeart, 600);
+        }
+
+        function finalProposal() {
+            const heart = document.getElementById('movingHeart');
+            heart.captured = true;
+            document.getElementById('gameTitle').innerHTML = "YOU CAUGHT MY HEART! ❤️<br><br>Trishuuu, will you be mine forever? <br> I Love You So Much! 💋";
+            heart.style.transform = "scale(5) rotate(-10deg)";
+            heart.style.top = "50%";
+            heart.style.left = "40%";
         }
     </script>
 </body>
